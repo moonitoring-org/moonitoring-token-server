@@ -3,17 +3,16 @@ const cors = require('cors');
 const { AccessToken } = require('livekit-server-sdk');
 
 const app = express();
+app.use(cors());
 
-// CORS para permitir solicitudes desde tu dominio
-app.use(cors({
-    origin: ['https://moonitoring.org', 'https://www.moonitoring.org'],
-    methods: ['GET', 'POST', 'OPTIONS'],
-    allowedHeaders: ['Content-Type'],
-    credentials: true
-}));
+// Leer credenciales desde variables de entorno (configuradas en Render)
+const API_KEY = process.env.LIVEKIT_API_KEY;
+const API_SECRET = process.env.LIVEKIT_API_SECRET;
 
-const API_KEY = 'APIMsuC2uQLeg9p';
-const API_SECRET = 'ma82EEzka4Jzlk4AVqznEE6PBUVdYmwpFQRfxmbc9Hb';
+if (!API_KEY || !API_SECRET) {
+    console.error('❌ Faltan LIVEKIT_API_KEY o LIVEKIT_API_SECRET en las variables de entorno');
+    process.exit(1);
+}
 
 app.get('/token', (req, res) => {
     const { room, identity, name } = req.query;
